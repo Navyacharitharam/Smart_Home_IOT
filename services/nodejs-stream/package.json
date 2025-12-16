@@ -1,0 +1,17 @@
+{
+  "name": "event-stream-manager",
+  "version": "1.0.0",
+  "description": "WebSocket Event Streaming for IoT Sensors",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "jest"
+  },
+  "dependencies": {
+    "ws": "^8.14.2",
+    "express": "^4.18.2"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  }
+}

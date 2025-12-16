@@ -1,0 +1,78 @@
+version: '3.8'
+
+services:
+  java-aggregator:
+    build:
+      context: .
+      dockerfile: Dockerfile.multi-stage
+    volumes:
+      - ./shared:/app/shared
+    command: java -jar services/java-aggregator/target/smart-home-aggregator-1.0.0.jar
+    ports:
+      - "8081:8081"
+
+  python-ml:
+    build:
+      context: .
+      dockerfile: Dockerfile.multi-stage
+    volumes:
+      - ./shared:/app/shared
+    command: python3 services/python-ml/anomaly_detector.py
+    depends_on:
+      - java-aggregator
+
+  nodejs-stream:
+    build:
+      context: .
+      dockerfile: Dockerfile.multi-stage
+    volumes:
+      - ./shared:/app/shared
+    command: node services/nodejs-stream/src/server.js
+    ports:
+      - "8080:8080"
+    depends_on:
+      - java-aggregator
+
+  kotlin-rules:
+    build:
+      context: .
+      dockerfile: Dockerfile.multi-stage
+    volumes:
+      - ./shared:/app/shared
+    command: java -jar services/kotlin-rules/build/libs/automation-rules-1.0.0.jar
+
+  cpp-parser:
+    build:
+      context: .
+      dockerfile: Dockerfile.multi-stage
+    volumes:
+      - ./shared:/app/shared
+    command: ./services/cpp-parser/build/sensor_parser
+
+  swift-notifications:
+    build:
+      context: .
+      dockerfile: Dockerfile.multi-stage
+    volumes:
+      - ./shared:/app/shared
+    command: ./services/swift-notifications/.build/debug/NotificationFormatter
+
+  go-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.multi-stage
+    volumes:
+      - ./shared:/app/shared
+    command: ./services/go-gateway/gateway
+    ports:
+      - "8000:8000"
+    depends_on:
+      - java-aggregator
+      - python-ml
+      - nodejs-stream
+      - kotlin-rules
+      - cpp-parser
+      - swift-notifications
+
+volumes:
+  shared:
